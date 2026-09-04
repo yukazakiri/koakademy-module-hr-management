@@ -6,6 +6,7 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableFooter,
   TableHead,
   TableHeader,
   TableRow,
@@ -201,36 +202,75 @@ export default function AttendanceIndex({
                 </div>
               </div>
             ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Person</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Check-in</TableHead>
-                    <TableHead>Check-out</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Notes</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {logs.data.map((log) => (
-                    <TableRow key={log.id}>
-                      <TableCell className="font-medium">
-                        {log.person?.first_name} {log.person?.last_name}
-                      </TableCell>
-                      <TableCell>{formatDate(log.attendance_date)}</TableCell>
-                      <TableCell>{formatTime(log.started_at)}</TableCell>
-                      <TableCell>{formatTime(log.ended_at)}</TableCell>
-                      <TableCell>
-                        <Badge variant="outline">{log.status}</Badge>
-                      </TableCell>
-                      <TableCell className="text-muted-foreground max-w-64 truncate text-xs">
-                        {log.notes ?? "-"}
+              <div className="max-h-[36rem] overflow-auto">
+                <Table className="border-collapse text-[13px]">
+                  <TableHeader className="bg-muted sticky top-0 z-10 shadow-[0_1px_0_var(--border)]">
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead className="border-r-border/50 border-r px-3 text-[11px] font-semibold tracking-wider uppercase">
+                        Person
+                      </TableHead>
+                      <TableHead className="border-r-border/50 border-r px-3 text-[11px] font-semibold tracking-wider uppercase">
+                        Date
+                      </TableHead>
+                      <TableHead className="border-r-border/50 border-r px-3 text-[11px] font-semibold tracking-wider uppercase">
+                        Check-in
+                      </TableHead>
+                      <TableHead className="border-r-border/50 border-r px-3 text-[11px] font-semibold tracking-wider uppercase">
+                        Check-out
+                      </TableHead>
+                      <TableHead className="border-r-border/50 border-r px-3 text-[11px] font-semibold tracking-wider uppercase">
+                        Status
+                      </TableHead>
+                      <TableHead className="px-3 text-[11px] font-semibold tracking-wider uppercase">
+                        Notes
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {logs.data.map((log, index) => (
+                      <TableRow
+                        key={log.id}
+                        className={index % 2 === 1 ? "bg-muted/40" : undefined}
+                      >
+                        <TableCell className="border-r-border/40 border-r px-3 py-2 font-medium">
+                          {log.person?.first_name} {log.person?.last_name}
+                        </TableCell>
+                        <TableCell className="border-r-border/40 border-r px-3 py-2 tabular-nums">
+                          {formatDate(log.attendance_date)}
+                        </TableCell>
+                        <TableCell className="border-r-border/40 border-r px-3 py-2 tabular-nums">
+                          {formatTime(log.started_at)}
+                        </TableCell>
+                        <TableCell className="border-r-border/40 border-r px-3 py-2 tabular-nums">
+                          {formatTime(log.ended_at)}
+                        </TableCell>
+                        <TableCell className="border-r-border/40 border-r px-3 py-2">
+                          <Badge variant="outline">{log.status}</Badge>
+                        </TableCell>
+                        <TableCell
+                          className="text-muted-foreground max-w-64 truncate px-3 py-2 text-xs"
+                          title={log.notes ?? "-"}
+                        >
+                          {log.notes ?? "-"}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                  <TableFooter>
+                    <TableRow>
+                      <TableCell
+                        colSpan={6}
+                        className="text-muted-foreground px-3 py-2 text-xs tabular-nums"
+                      >
+                        {logs.data.length} record
+                        {logs.data.length === 1 ? "" : "s"}
+                        {filters.date ? ` · ${filters.date}` : ""}
+                        {filters.status ? ` · ${filters.status}` : ""}
                       </TableCell>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableFooter>
+                </Table>
+              </div>
             )}
           </CardContent>
         </Card>

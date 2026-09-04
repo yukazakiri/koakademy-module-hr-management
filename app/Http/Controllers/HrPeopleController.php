@@ -62,6 +62,15 @@ final class HrPeopleController
         ]);
     }
 
+    public function create(Request $request): Response
+    {
+        abort_unless($this->authorization->allows($request->user(), HrManagementAuthorization::PEOPLE_CREATE), 403);
+
+        return Inertia::render('HrManagement/PeopleCreate', [
+            'supervisors' => HrPerson::where('person_type', 'employee')->latest()->get(['id', 'first_name', 'last_name', 'job_title']),
+        ]);
+    }
+
     public function store(StoreHrPersonRequest $request): RedirectResponse
     {
         $person = HrPerson::create($request->validated());

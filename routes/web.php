@@ -20,6 +20,7 @@ Route::prefix($adminPrefix)
 
         Route::prefix('people')->name('people.')->group(function (): void {
             Route::get('/', [HrPeopleController::class, 'index'])->name('index');
+            Route::get('/create', [HrPeopleController::class, 'create'])->name('create');
             Route::post('/', [HrPeopleController::class, 'store'])->name('store');
             Route::get('/{person}/edit', [HrPeopleController::class, 'edit'])->name('edit');
             Route::put('/{person}', [HrPeopleController::class, 'update'])->name('update');

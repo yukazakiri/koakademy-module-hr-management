@@ -4,9 +4,17 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   Table,
   TableBody,
   TableCell,
+  TableFooter,
   TableHead,
   TableHeader,
   TableRow,
@@ -74,14 +82,37 @@ export default function PeopleIndex({
 }: Props) {
   const [search, setSearch] = useState(filters.search ?? "");
 
-  const submitSearch = (event: React.FormEvent) => {
-    event.preventDefault();
+  const applyFilters = (next: {
+    type?: string;
+    status?: string;
+    search?: string;
+  }) => {
     router.get(
       "/administrators/hr-management/people",
-      { ...filters, search },
+      {
+        type: next.type ?? filters.type ?? "",
+        status: next.status ?? filters.status ?? "",
+        search: next.search ?? search,
+      },
       { preserveState: true, replace: true },
     );
   };
+
+  const submitSearch = (event: React.FormEvent) => {
+    event.preventDefault();
+    applyFilters({ search });
+  };
+
+  const clearFilters = () => {
+    setSearch("");
+    router.get(
+      "/administrators/hr-management/people",
+      {},
+      { preserveState: true, replace: true },
+    );
+  };
+
+  const hasActiveFilters = Boolean(filters.type || filters.status || filters.search);
 
   return (
     <AdminLayout user={user} title="People Management">
@@ -109,7 +140,7 @@ export default function PeopleIndex({
             {permissions.can_create ? (
               <div className="flex flex-wrap gap-2">
                 <Button asChild size="lg">
-                  <Link href="/administrators/hr-management/people#create">
+                  <Link href="/administrators/hr-management/people/create">
                     <UserPlus className="size-4" /> Add person
                   </Link>
                 </Button>
@@ -119,28 +150,78 @@ export default function PeopleIndex({
         </header>
 
         <Card className="border-border/70">
-          <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-            <form
-              onSubmit={submitSearch}
-              className="flex w-full max-w-md items-center gap-2"
-            >
-              <div className="relative flex-1">
-                <Search
-                  className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
-                  aria-hidden="true"
-                />
-                <Input
-                  value={search}
-                  onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search name, email, or code"
-                  className="pl-9"
-                  aria-label="Search people"
-                />
+          <CardContent className="flex flex-col gap-3 p-4">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+              <form
+                onSubmit={submitSearch}
+                className="flex w-full max-w-md items-center gap-2"
+              >
+                <div className="relative flex-1">
+                  <Search
+                    className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
+                    aria-hidden="true"
+                  />
+                  <Input
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)}
+                    placeholder="Search name, email, or code"
+                    className="pl-9"
+                    aria-label="Search people"
+                  />
+                </div>
+                <Button type="submit" variant="outline">
+                  Search
+                </Button>
+              </form>
+              <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
+                <Select
+                  value={filters.type || "all"}
+                  onValueChange={(value) =>
+                    applyFilters({ type: value === "all" ? "" : value })
+                  }
+                >
+                  <SelectTrigger
+                    className="w-full sm:w-48"
+                    aria-label="Filter by type"
+                  >
+                    <SelectValue placeholder="All types" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All types</SelectItem>
+                    <SelectItem value="employee">Employee</SelectItem>
+                    <SelectItem value="ojt_internal_student">
+                      Internal OJT
+                    </SelectItem>
+                    <SelectItem value="ojt_external">External OJT</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Select
+                  value={filters.status || "all"}
+                  onValueChange={(value) =>
+                    applyFilters({ status: value === "all" ? "" : value })
+                  }
+                >
+                  <SelectTrigger
+                    className="w-full sm:w-48"
+                    aria-label="Filter by status"
+                  >
+                    <SelectValue placeholder="All statuses" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All statuses</SelectItem>
+                    <SelectItem value="active">Active</SelectItem>
+                    <SelectItem value="inactive">Inactive</SelectItem>
+                    <SelectItem value="completed">Completed</SelectItem>
+                    <SelectItem value="terminated">Terminated</SelectItem>
+                  </SelectContent>
+                </Select>
+                {hasActiveFilters ? (
+                  <Button variant="ghost" size="sm" onClick={clearFilters}>
+                    Clear
+                  </Button>
+                ) : null}
               </div>
-              <Button type="submit" variant="outline">
-                Search
-              </Button>
-            </form>
+            </div>
             <p className="text-muted-foreground text-xs">
               {people.total} record{people.total === 1 ? "" : "s"}
               {filters.type ? ` · ${filters.type}` : ""}
@@ -165,65 +246,103 @@ export default function PeopleIndex({
                 </div>
               </div>
             ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Type</TableHead>
-                    <TableHead>Role / School</TableHead>
-                    <TableHead>Supervisor</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {people.data.map((person) => (
-                    <TableRow key={person.id}>
-                      <TableCell className="font-medium">
-                        {person.first_name} {person.last_name}
-                        <div className="text-muted-foreground text-xs font-normal">
-                          {person.email}
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="outline">
-                          {typeLabels[person.person_type] ?? person.person_type}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-muted-foreground">
-                        {person.person_type === "employee"
-                          ? (person.job_title ?? "-")
-                          : (person.ojt_school_name ?? "-")}
-                      </TableCell>
-                      <TableCell className="text-muted-foreground">
-                        {person.supervisor
-                          ? `${person.supervisor.first_name} ${person.supervisor.last_name}`
-                          : "-"}
-                      </TableCell>
-                      <TableCell>
-                        <Badge className={statusClass[person.status]}>
-                          {person.status}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        {permissions.can_update ? (
-                          <Button asChild variant="ghost" size="sm">
-                            <Link
-                              href={`/administrators/hr-management/people/${person.id}/edit`}
-                            >
-                              Edit
-                            </Link>
-                          </Button>
-                        ) : (
-                          <span className="text-muted-foreground text-xs">
-                            —
-                          </span>
-                        )}
+              <div className="max-h-[36rem] overflow-auto">
+                <Table className="border-collapse text-[13px]">
+                  <TableHeader className="bg-muted sticky top-0 z-10 shadow-[0_1px_0_var(--border)]">
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead className="border-r-border/50 border-r px-3 text-[11px] font-semibold tracking-wider uppercase">
+                        Name
+                      </TableHead>
+                      <TableHead className="border-r-border/50 border-r px-3 text-[11px] font-semibold tracking-wider uppercase">
+                        Type
+                      </TableHead>
+                      <TableHead className="border-r-border/50 border-r px-3 text-[11px] font-semibold tracking-wider uppercase">
+                        Role / School
+                      </TableHead>
+                      <TableHead className="border-r-border/50 border-r px-3 text-[11px] font-semibold tracking-wider uppercase">
+                        Supervisor
+                      </TableHead>
+                      <TableHead className="border-r-border/50 border-r px-3 text-[11px] font-semibold tracking-wider uppercase">
+                        Status
+                      </TableHead>
+                      <TableHead className="px-3 text-right text-[11px] font-semibold tracking-wider uppercase">
+                        Actions
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {people.data.map((person, index) => (
+                      <TableRow
+                        key={person.id}
+                        className={index % 2 === 1 ? "bg-muted/40" : undefined}
+                      >
+                        <TableCell className="border-r-border/40 border-r px-3 py-2 font-medium">
+                          {person.first_name} {person.last_name}
+                          <div className="text-muted-foreground text-xs font-normal">
+                            {person.email}
+                          </div>
+                        </TableCell>
+                        <TableCell className="border-r-border/40 border-r px-3 py-2">
+                          <Badge variant="outline">
+                            {typeLabels[person.person_type] ??
+                              person.person_type}
+                          </Badge>
+                        </TableCell>
+                        <TableCell
+                          className="text-muted-foreground max-w-52 truncate px-3 py-2"
+                          title={
+                            person.person_type === "employee"
+                              ? (person.job_title ?? "-")
+                              : (person.ojt_school_name ?? "-")
+                          }
+                        >
+                          {person.person_type === "employee"
+                            ? (person.job_title ?? "-")
+                            : (person.ojt_school_name ?? "-")}
+                        </TableCell>
+                        <TableCell className="text-muted-foreground px-3 py-2">
+                          {person.supervisor
+                            ? `${person.supervisor.first_name} ${person.supervisor.last_name}`
+                            : "-"}
+                        </TableCell>
+                        <TableCell className="border-r-border/40 border-r px-3 py-2">
+                          <Badge className={statusClass[person.status]}>
+                            {person.status}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="px-3 py-2 text-right">
+                          {permissions.can_update ? (
+                            <Button asChild variant="ghost" size="sm">
+                              <Link
+                                href={`/administrators/hr-management/people/${person.id}/edit`}
+                              >
+                                Edit
+                              </Link>
+                            </Button>
+                          ) : (
+                            <span className="text-muted-foreground text-xs">
+                              —
+                            </span>
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                  <TableFooter>
+                    <TableRow>
+                      <TableCell
+                        colSpan={6}
+                        className="text-muted-foreground px-3 py-2 text-xs tabular-nums"
+                      >
+                        {people.data.length} of {people.total} records
+                        {filters.type ? ` · ${filters.type}` : ""}
+                        {filters.status ? ` · ${filters.status}` : ""}
+                        {filters.search ? ` · “${filters.search}”` : ""}
                       </TableCell>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableFooter>
+                </Table>
+              </div>
             )}
           </CardContent>
         </Card>

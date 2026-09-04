@@ -6,6 +6,7 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableFooter,
   TableHead,
   TableHeader,
   TableRow,
@@ -135,29 +136,52 @@ export default function EvaluationsIndex({
                 </div>
               </div>
             ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Person</TableHead>
-                    <TableHead>Template</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Score</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {evaluations.data.map((item) => (
-                    <TableRow key={item.id}>
-                      <TableCell className="font-medium">
+              <div className="max-h-[36rem] overflow-auto">
+                <Table className="border-collapse text-[13px]">
+                  <TableHeader className="bg-muted sticky top-0 z-10 shadow-[0_1px_0_var(--border)]">
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead className="border-r-border/50 border-r px-3 text-[11px] font-semibold tracking-wider uppercase">
+                        Person
+                      </TableHead>
+                      <TableHead className="border-r-border/50 border-r px-3 text-[11px] font-semibold tracking-wider uppercase">
+                        Template
+                      </TableHead>
+                      <TableHead className="border-r-border/50 border-r px-3 text-[11px] font-semibold tracking-wider uppercase">
+                        Date
+                      </TableHead>
+                      <TableHead className="border-r-border/50 border-r px-3 text-[11px] font-semibold tracking-wider uppercase">
+                        Score
+                      </TableHead>
+                      <TableHead className="border-r-border/50 border-r px-3 text-[11px] font-semibold tracking-wider uppercase">
+                        Status
+                      </TableHead>
+                      <TableHead className="px-3 text-right text-[11px] font-semibold tracking-wider uppercase">
+                        Actions
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {evaluations.data.map((item, index) => (
+                    <TableRow
+                      key={item.id}
+                      className={index % 2 === 1 ? "bg-muted/40" : undefined}
+                    >
+                      <TableCell className="border-r-border/40 border-r px-3 py-2 font-medium">
                         {item.person?.first_name} {item.person?.last_name}
                       </TableCell>
-                      <TableCell>{item.template?.name ?? "-"}</TableCell>
-                      <TableCell>{item.evaluation_date}</TableCell>
-                      <TableCell className="tabular-nums">
+                      <TableCell
+                        className="border-r-border/40 max-w-52 truncate border-r px-3 py-2"
+                        title={item.template?.name ?? "-"}
+                      >
+                        {item.template?.name ?? "-"}
+                      </TableCell>
+                      <TableCell className="border-r-border/40 border-r px-3 py-2 tabular-nums">
+                        {item.evaluation_date}
+                      </TableCell>
+                      <TableCell className="border-r-border/40 border-r px-3 py-2 tabular-nums">
                         {item.score ? `${item.score} / 5.0` : "-"}
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="border-r-border/40 border-r px-3 py-2">
                         <Badge
                           className={
                             statusClass[item.status] ?? statusClass.draft
@@ -166,7 +190,7 @@ export default function EvaluationsIndex({
                           {item.status}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className="px-3 py-2 text-right">
                         <div className="flex justify-end gap-2">
                           {item.status === "draft" && permissions.can_submit ? (
                             <Button
@@ -197,8 +221,22 @@ export default function EvaluationsIndex({
                       </TableCell>
                     </TableRow>
                   ))}
-                </TableBody>
-              </Table>
+                  </TableBody>
+                  <TableFooter>
+                    <TableRow>
+                      <TableCell
+                        colSpan={6}
+                        className="text-muted-foreground px-3 py-2 text-xs tabular-nums"
+                      >
+                        {evaluations.data.length} evaluation
+                        {evaluations.data.length === 1 ? "" : "s"} ·{" "}
+                        {templates.length} active template
+                        {templates.length === 1 ? "" : "s"}
+                      </TableCell>
+                    </TableRow>
+                  </TableFooter>
+                </Table>
+              </div>
             )}
           </CardContent>
         </Card>

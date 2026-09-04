@@ -6,6 +6,7 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableFooter,
   TableHead,
   TableHeader,
   TableRow,
@@ -162,32 +163,52 @@ export default function LeaveIndex({
                 </div>
               </div>
             ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Person</TableHead>
-                    <TableHead>Type</TableHead>
-                    <TableHead>Dates</TableHead>
-                    <TableHead>Days</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Reason</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {requests.data.map((req) => (
-                    <TableRow key={req.id}>
-                      <TableCell className="font-medium">
+              <div className="max-h-[36rem] overflow-auto">
+                <Table className="border-collapse text-[13px]">
+                  <TableHeader className="bg-muted sticky top-0 z-10 shadow-[0_1px_0_var(--border)]">
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead className="border-r-border/50 border-r px-3 text-[11px] font-semibold tracking-wider uppercase">
+                        Person
+                      </TableHead>
+                      <TableHead className="border-r-border/50 border-r px-3 text-[11px] font-semibold tracking-wider uppercase">
+                        Type
+                      </TableHead>
+                      <TableHead className="border-r-border/50 border-r px-3 text-[11px] font-semibold tracking-wider uppercase">
+                        Dates
+                      </TableHead>
+                      <TableHead className="border-r-border/50 border-r px-3 text-[11px] font-semibold tracking-wider uppercase">
+                        Days
+                      </TableHead>
+                      <TableHead className="border-r-border/50 border-r px-3 text-[11px] font-semibold tracking-wider uppercase">
+                        Status
+                      </TableHead>
+                      <TableHead className="border-r-border/50 border-r px-3 text-[11px] font-semibold tracking-wider uppercase">
+                        Reason
+                      </TableHead>
+                      <TableHead className="px-3 text-right text-[11px] font-semibold tracking-wider uppercase">
+                        Actions
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {requests.data.map((req, index) => (
+                    <TableRow
+                      key={req.id}
+                      className={index % 2 === 1 ? "bg-muted/40" : undefined}
+                    >
+                      <TableCell className="border-r-border/40 border-r px-3 py-2 font-medium">
                         {req.person?.first_name} {req.person?.last_name}
                       </TableCell>
-                      <TableCell>{req.leave_type?.name ?? "-"}</TableCell>
-                      <TableCell>
+                      <TableCell className="border-r-border/40 border-r px-3 py-2">
+                        {req.leave_type?.name ?? "-"}
+                      </TableCell>
+                      <TableCell className="border-r-border/40 border-r px-3 py-2 tabular-nums">
                         {req.starts_on} to {req.ends_on}
                       </TableCell>
-                      <TableCell className="tabular-nums">
+                      <TableCell className="border-r-border/40 border-r px-3 py-2 tabular-nums">
                         {req.requested_days}
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="border-r-border/40 border-r px-3 py-2">
                         <Badge
                           className={
                             statusClass[req.status] ?? statusClass.pending
@@ -196,10 +217,13 @@ export default function LeaveIndex({
                           {req.status}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-muted-foreground max-w-56 truncate text-xs">
+                      <TableCell
+                        className="text-muted-foreground max-w-56 truncate px-3 py-2 text-xs"
+                        title={req.reason}
+                      >
                         {req.reason}
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className="px-3 py-2 text-right">
                         {req.status === "pending" &&
                         permissions.can_approve ? (
                           <div className="flex justify-end gap-2">
@@ -237,8 +261,20 @@ export default function LeaveIndex({
                       </TableCell>
                     </TableRow>
                   ))}
-                </TableBody>
-              </Table>
+                  </TableBody>
+                  <TableFooter>
+                    <TableRow>
+                      <TableCell
+                        colSpan={7}
+                        className="text-muted-foreground px-3 py-2 text-xs tabular-nums"
+                      >
+                        {requests.data.length} request
+                        {requests.data.length === 1 ? "" : "s"}
+                      </TableCell>
+                    </TableRow>
+                  </TableFooter>
+                </Table>
+              </div>
             )}
           </CardContent>
         </Card>
