@@ -1,4 +1,19 @@
-import React from 'react';
+import AdminLayout from "@/components/administrators/admin-layout";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import type { User } from "@/types/user";
+import { Head, router } from "@inertiajs/react";
+import { CalendarClock } from "lucide-react";
+import { useState } from "react";
 
 interface LeaveRequest {
   id: string;
@@ -33,6 +48,7 @@ interface LeaveBalance {
 }
 
 interface Props {
+  user?: User;
   requests: {
     data: LeaveRequest[];
   };
@@ -45,65 +61,188 @@ interface Props {
   };
 }
 
-export default function LeaveIndex({ requests, balances, permissions }: Props) {
-  return (
-    <div className="mx-auto flex w-full max-w-[90rem] flex-col gap-6 p-6">
-      <header className="rounded-2xl border p-6 shadow-sm">
-        <h1 className="text-3xl font-semibold tracking-tight">Leave Management</h1>
-        <p className="text-muted-foreground mt-1 text-sm">
-          Leave types, simple balances, request approval workflow, and supervisor overrides.
-        </p>
-      </header>
+const statusClass: Record<string, string> = {
+  pending: "bg-amber-500/10 text-amber-700 dark:text-amber-300",
+  approved: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+  rejected: "bg-rose-500/10 text-rose-700 dark:text-rose-300",
+  cancelled: "bg-slate-500/10 text-slate-700 dark:text-slate-300",
+};
 
-      <div className="rounded-xl border shadow-sm">
-        <div className="border-b bg-muted/40 p-4 font-semibold text-sm">Leave Requests</div>
-        <table className="w-full text-left text-sm">
-          <thead className="border-b bg-muted/20 text-xs uppercase text-muted-foreground">
-            <tr>
-              <th className="px-4 py-3">Person</th>
-              <th className="px-4 py-3">Type</th>
-              <th className="px-4 py-3">Dates</th>
-              <th className="px-4 py-3">Days</th>
-              <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3">Reason</th>
-              <th className="px-4 py-3 text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y">
-            {requests.data.length === 0 ? (
-              <tr>
-                <td colSpan={7} className="px-4 py-8 text-center text-muted-foreground">
-                  No leave requests found.
-                </td>
-              </tr>
+export default function LeaveIndex({
+  user,
+  requests,
+  balances,
+  permissions,
+}: Props) {
+  const [pendingId, setPendingId] = useState<string | null>(null);
+
+  const postAction = (
+    id: string,
+    action: "approve" | "reject" | "cancel",
+  ) => {
+    setPendingId(`${action}-${id}`);
+    router.post(
+      `/administrators/hr-management/leave/requests/${id}/${action}`,
+      {},
+      { onFinish: () => setPendingId(null) },
+    );
+  };
+
+  return (
+    <AdminLayout user={user} title="Leave Management">
+      <Head title="Leave Management" />
+
+      <div className="mx-auto flex w-full max-w-[90rem] flex-col gap-6">
+        <header className="border-border/70 bg-card/80 relative overflow-hidden rounded-2xl border px-6 py-7 shadow-sm backdrop-blur-xl sm:px-8 sm:py-9">
+          <div className="from-primary/15 pointer-events-none absolute -top-28 -right-16 size-72 rounded-full bg-gradient-to-br to-emerald-500/10 blur-3xl" />
+          <div className="relative max-w-3xl">
+            <div className="bg-primary/10 text-primary flex size-11 items-center justify-center rounded-xl">
+              <CalendarClock className="size-5" aria-hidden="true" />
+            </div>
+            <p className="text-muted-foreground mt-5 text-xs font-semibold tracking-[0.12em] uppercase">
+              Time off
+            </p>
+            <h1 className="text-foreground mt-2 text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">
+              Leave Management
+            </h1>
+            <p className="text-muted-foreground mt-3 max-w-2xl text-sm leading-6 sm:text-base">
+              Leave types, simple balances, request approval workflow, and
+              supervisor overrides.
+            </p>
+          </div>
+        </header>
+
+        <Card className="border-border/70">
+          <CardContent className="p-4 sm:p-5">
+            <h2 className="text-sm font-semibold">Balances</h2>
+            {balances.length === 0 ? (
+              <p className="text-muted-foreground mt-2 text-sm">
+                No balances configured yet.
+              </p>
             ) : (
-              requests.data.map((req) => (
-                <tr key={req.id} className="hover:bg-muted/30">
-                  <td className="px-4 py-3 font-medium">
-                    {req.person?.first_name} {req.person?.last_name}
-                  </td>
-                  <td className="px-4 py-3">{req.leave_type?.name ?? '-'}</td>
-                  <td className="px-4 py-3">
-                    {req.starts_on} to {req.ends_on}
-                  </td>
-                  <td className="px-4 py-3">{req.requested_days}</td>
-                  <td className="px-4 py-3">
-                    <span className="rounded-full px-2 py-0.5 text-xs font-medium">
-                      {req.status}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-xs text-muted-foreground">{req.reason}</td>
-                  <td className="px-4 py-3 text-right">
-                    {req.status === 'pending' && permissions.can_approve && (
-                      <span className="text-xs text-primary font-medium cursor-pointer">Review</span>
-                    )}
-                  </td>
-                </tr>
-              ))
+              <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {balances.slice(0, 6).map((balance) => (
+                  <div
+                    key={balance.id}
+                    className="border-border/70 rounded-xl border p-3"
+                  >
+                    <p className="text-sm font-medium">
+                      {balance.person?.first_name} {balance.person?.last_name}
+                    </p>
+                    <p className="text-muted-foreground text-xs">
+                      {balance.leave_type?.name} · {balance.period_year}
+                    </p>
+                    <p className="mt-2 text-sm tabular-nums">
+                      <span className="font-semibold">
+                        {balance.remaining_days}
+                      </span>{" "}
+                      remaining · {balance.used_days}/{balance.available_days}{" "}
+                      used
+                    </p>
+                  </div>
+                ))}
+              </div>
             )}
-          </tbody>
-        </table>
+          </CardContent>
+        </Card>
+
+        <Card className="border-border/70">
+          <CardContent className="p-0">
+            {requests.data.length === 0 ? (
+              <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
+                <CalendarClock
+                  className="text-muted-foreground size-9"
+                  aria-hidden="true"
+                />
+                <div>
+                  <p className="font-medium">No leave requests found</p>
+                  <p className="text-muted-foreground mt-1 text-sm">
+                    New requests will appear here for review.
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Person</TableHead>
+                    <TableHead>Type</TableHead>
+                    <TableHead>Dates</TableHead>
+                    <TableHead>Days</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Reason</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {requests.data.map((req) => (
+                    <TableRow key={req.id}>
+                      <TableCell className="font-medium">
+                        {req.person?.first_name} {req.person?.last_name}
+                      </TableCell>
+                      <TableCell>{req.leave_type?.name ?? "-"}</TableCell>
+                      <TableCell>
+                        {req.starts_on} to {req.ends_on}
+                      </TableCell>
+                      <TableCell className="tabular-nums">
+                        {req.requested_days}
+                      </TableCell>
+                      <TableCell>
+                        <Badge
+                          className={
+                            statusClass[req.status] ?? statusClass.pending
+                          }
+                        >
+                          {req.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-muted-foreground max-w-56 truncate text-xs">
+                        {req.reason}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        {req.status === "pending" &&
+                        permissions.can_approve ? (
+                          <div className="flex justify-end gap-2">
+                            <Button
+                              size="sm"
+                              disabled={pendingId === `approve-${req.id}`}
+                              onClick={() => postAction(req.id, "approve")}
+                            >
+                              Approve
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              disabled={pendingId === `reject-${req.id}`}
+                              onClick={() => postAction(req.id, "reject")}
+                            >
+                              Reject
+                            </Button>
+                          </div>
+                        ) : req.status === "approved" &&
+                          permissions.can_override ? (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={pendingId === `cancel-${req.id}`}
+                            onClick={() => postAction(req.id, "cancel")}
+                          >
+                            Cancel
+                          </Button>
+                        ) : (
+                          <span className="text-muted-foreground text-xs">
+                            —
+                          </span>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
+          </CardContent>
+        </Card>
       </div>
-    </div>
+    </AdminLayout>
   );
 }
