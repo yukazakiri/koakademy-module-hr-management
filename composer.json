@@ -1,6 +1,5 @@
 {
     "name": "koakademy/hr-management",
-    "version": "1.0.0",
     "description": "Core HR, attendance, leave, and evaluation workflows for KoAkademy.",
     "type": "library",
     "license": "AGPL-3.0-or-later",
