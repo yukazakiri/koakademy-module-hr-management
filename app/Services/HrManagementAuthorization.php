@@ -109,7 +109,7 @@ final class HrManagementAuthorization
 
     public function canAccessDashboard(mixed $user): bool
     {
-        return $this->allowsAny($user, [self::DASHBOARD_VIEW, self::PEOPLE_VIEW]);
+        return $this->allowsAny($user, self::PERMISSIONS);
     }
 
     public function isSystemUser(mixed $user): bool

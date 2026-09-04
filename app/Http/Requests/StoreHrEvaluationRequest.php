@@ -17,7 +17,7 @@ final class StoreHrEvaluationRequest extends FormRequest
 
         return app(HrManagementAuthorization::class)->allows(
             $this->user(),
-            HrManagementAuthorization::EVALUATIONS_VIEW,
+            HrManagementAuthorization::EVALUATIONS_SUBMIT,
             $person
         );
     }
