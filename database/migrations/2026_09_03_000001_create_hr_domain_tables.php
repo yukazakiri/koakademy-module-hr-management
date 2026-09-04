@@ -177,9 +177,11 @@ return new class extends Migration
             return;
         }
 
-        Schema::table('hr_people', function (Blueprint $table): void {
-            $table->unique(['user_id', 'deleted_at'], 'hr_people_active_user_unique');
-            $table->unique(['student_id', 'deleted_at'], 'hr_people_active_student_unique');
-        });
+        // MySQL/MariaDB treat NULL as distinct in unique indexes, so a
+        // composite unique on (user_id, deleted_at) would still allow duplicate
+        // active rows. Use stored generated keys with an id-based sentinel for
+        // inactive rows so only one active row can claim a given link id.
+        DB::statement("ALTER TABLE hr_people ADD COLUMN active_user_key VARCHAR(64) GENERATED ALWAYS AS (IF(deleted_at IS NULL AND user_id IS NOT NULL, CONCAT('u:', user_id), CONCAT('inactive-u:', id))) STORED, ADD UNIQUE INDEX hr_people_active_user_unique (active_user_key)");
+        DB::statement("ALTER TABLE hr_people ADD COLUMN active_student_key VARCHAR(64) GENERATED ALWAYS AS (IF(deleted_at IS NULL AND student_id IS NOT NULL, CONCAT('s:', student_id), CONCAT('inactive-s:', id))) STORED, ADD UNIQUE INDEX hr_people_active_student_unique (active_student_key)");
     }
 };

@@ -9,7 +9,7 @@ return [
             'title' => 'HR Management',
             'link' => '/administrators/hr-management',
             'inertiaPage' => 'HrManagement/Index',
-            'section' => 'core',
+            'section' => 'hr',
             'icon' => 'users',
             'requiredPermission' => [
                 'hr.people.view',
