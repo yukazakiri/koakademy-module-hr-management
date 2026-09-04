@@ -1,0 +1,31 @@
+{
+    "name": "HrManagement",
+    "alias": "hr-management",
+    "composer_package": "koakademy/hr-management",
+    "version": "1.0.0",
+    "description": "Core HR, attendance, leave, and evaluations for KoAkademy.",
+    "author": "KoAkademy contributors",
+    "license": "AGPL-3.0-or-later",
+    "requires": {
+        "core": ">=1.22.0",
+        "php": ">=8.5 <8.6",
+        "modules": {}
+    },
+    "compatibility": {
+        "filament": "^5.0",
+        "laravel": "^13.0"
+    },
+    "keywords": [
+        "hr",
+        "attendance",
+        "leave",
+        "evaluation"
+    ],
+    "priority": 0,
+    "providers": [
+        "Modules\\HrManagement\\Providers\\HrManagementServiceProvider"
+    ],
+    "files": [],
+    "repository": "https://github.com/yukazakiri/koakademy-module-hr-management",
+    "homepage": "https://github.com/yukazakiri/koakademy-module-hr-management"
+}
